@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Kanu Music Library</title>
+<meta name="claude:search" content="A personal music library app. Upload your own audio files, tag them by culture and event, search, filter, mark favourites and play them with a bottom player bar. Songs are saved in the browser. Looks like a cyan and orange music library.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Hind:wght@400;500&display=swap">
+<style>
+:root{--bg:#f1fafb;--card:#fff;--ink:#0f2a30;--mute:#5a767c;--line:#d3e8eb;--side:#0a4f5c;--sideink:#e6f9fb;--gold:#ff8a1f;--accent:#e8590c;--chip:#dff3f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081a1d;--card:#102a2f;--ink:#e6f7f9;--mute:#8fb3b9;--line:#1e3f46;--side:#052f38;--chip:#14343a;--accent:#ff9a40}}
+:root[data-theme="dark"]{--bg:#081a1d;--card:#102a2f;--ink:#e6f7f9;--mute:#8fb3b9;--line:#1e3f46;--side:#052f38;--chip:#14343a;--accent:#ff9a40}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Hind,system-ui,sans-serif;display:flex}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0}
+aside{width:230px;background:var(--side);color:var(--sideink);padding:22px 16px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.logo{font:700 24px/1.15 Fraunces,Georgia,serif;color:var(--gold);margin-bottom:18px}
+.nav,.add{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer}
+.nav.on{background:rgba(255,255,255,.12);box-shadow:inset 3px 0 var(--gold)}
+.add{background:var(--gold);color:#2b1200;font-weight:500;text-align:center;margin-top:auto}
+.add.alt{margin-top:0;background:none;border:1px solid var(--gold);color:var(--sideink)}
+a.cov{text-decoration:none}
+.ws{display:flex;gap:8px;padding:0 28px 8px;flex-wrap:wrap}
+.ws input{flex:1;min-width:200px}
+#wr{padding:0 28px 8px;max-height:260px;overflow:auto;color:var(--mute)}
+.wrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px;color:var(--ink)}
+.wrow img{border-radius:8px}
+.wrow .t{flex:1;min-width:0}
+a.btn{text-decoration:none}
+.chips{display:flex;gap:8px;padding:0 28px 12px;overflow-x:auto;flex-shrink:0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:6px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#2b1200;font-weight:500}
+.chip small{color:inherit;opacity:.7;margin-left:6px}
+.gh{font:600 20px Fraunces,Georgia,serif;margin:14px 0 8px;display:flex;gap:10px;align-items:baseline}
+.gh small{font:14px Hind,sans-serif;color:var(--mute)}
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+.top{padding:26px 28px 10px}
+.top p{margin:4px 0 0;color:var(--mute)}
+h1{font-size:34px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;padding:8px 28px 14px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+#q{flex:1;min-width:160px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#list{flex:1;overflow:auto;padding:0 28px 16px;overflow-x:auto}
+.row{display:grid;grid-template-columns:48px minmax(160px,2fr) 1fr 1fr 40px 56px 64px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px;min-width:640px}
+.row.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.cov{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 18px Fraunces,serif;border:0;cursor:pointer}
+.t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t small,.m{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:4px;border-radius:6px}
+.ib.fav{color:var(--accent)}
+.empty{text-align:center;color:var(--mute);padding:60px 10px}
+.empty h2{color:var(--ink);margin-bottom:6px}
+#drop{outline:2px dashed var(--gold);outline-offset:-10px}
+footer{background:var(--side);color:var(--sideink);display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+footer .pb{border:0;background:none;color:inherit;font-size:20px;cursor:pointer;padding:6px}
+#pp{background:var(--gold);color:#2b1200;border-radius:50%;width:42px;height:42px;padding:0}
+#np{width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seek{flex:1;min-width:120px;accent-color:var(--gold);padding:0}
+#vol{width:90px;accent-color:var(--gold);padding:0}
+#time{font-variant-numeric:tabular-nums;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:22px;width:min(380px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+dialog input,dialog select,dialog textarea{width:100%}
+dialog textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;resize:vertical}
+.act{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;border-radius:10px;font:inherit;cursor:pointer}
+.btn.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (max-width:760px){body{flex-direction:column}aside{width:100%;flex-direction:row;align-items:center;padding:10px;overflow-x:auto}.logo{margin:0 10px 0 0;font-size:20px}.add{margin:0 0 0 auto;white-space:nowrap}h1{font-size:26px}.top,.bar,#list,.chips{padding-left:14px;padding-right:14px}#np{width:100%}}
+@media (prefers-reduced-motion:no-preference){.row{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo">Kanu Music Library</div>
+  <button class="nav on" data-v="all">Library</button>
+  <button class="nav" data-v="fav">Favourites <span id="fc"></span></button>
+  <button class="add" id="addb">+ Songs add karein</button>
+  <button class="add alt" id="addl">+ YouTube link add karein</button>
+  <button class="add alt" id="addz">+ Shazam list paste karein</button>
+  <input type="file" id="file" accept="audio/*" multiple hidden>
+</aside>
+<main>
+  <div class="top"><h1 id="vt">Meri Library</h1><p id="cnt"></p></div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Song ya artist search karein" aria-label="Search">
+    <select id="fcul" aria-label="Culture"><option value="">Saare culture</option></select>
+    <select id="fev" aria-label="Event"><option value="">Saare events</option></select>
+  </div>
+  <div class="ws"><input id="ws" type="search" placeholder="Song ka naam likhkar internet par search karein" aria-label="Web search"><button class="btn p" id="wb">Search</button></div>
+  <div id="wr"></div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <footer>
+    <button class="pb" id="pv" aria-label="Previous">⏮</button>
+    <button class="pb" id="pp" aria-label="Play">▶</button>
+    <button class="pb" id="nx" aria-label="Next">⏭</button>
+    <div id="np">Koi song nahi chal raha</div>
+    <span id="time">0:00</span>
+    <input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Seek">
+    <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+  </footer>
+</main>
+<dialog id="dlg">
+  <h2>Song details</h2>
+  <label>Naam<input id="e_t"></label>
+  <label>Category<select id="e_k"></select></label>
+  <label>Artist<input id="e_a"></label>
+  <label id="e_lw">YouTube link<input id="e_l"></label>
+  <label>Culture<input id="e_c" list="dl_c" placeholder="jaise Hindu Wedding"></label>
+  <label>Event / Phase<input id="e_e" list="dl_e" placeholder="jaise Bridal Entry"></label>
+  <datalist id="dl_c"></datalist><datalist id="dl_e"></datalist>
+  <div class="act"><button class="btn" id="e_x">Cancel</button><button class="btn p" id="e_s">Save changes</button></div>
+</dialog>
+<dialog id="ldlg">
+  <h2>YouTube link add karein</h2>
+  <label>Link<input id="l_u" placeholder="https://youtube.com/watch?v=..."></label>
+  <label>Naam<input id="l_t"></label>
+  <label>Category<select id="l_k"></select></label>
+  <label>Artist<input id="l_a"></label>
+  <label>Culture<input id="l_c" list="dl_c"></label>
+  <label>Event / Phase<input id="l_e" list="dl_e"></label>
+  <div id="l_err" style="color:var(--accent);font-size:14px;margin-top:8px"></div>
+  <div class="act"><button class="btn" id="l_x">Cancel</button><button class="btn p" id="l_s">Link save karein</button></div>
+</dialog>
+<dialog id="zdlg">
+  <h2>Shazam list paste karein</h2>
+  <label>Songs ki list (Shazam extension se copy karke)<textarea id="z_t" rows="8" placeholder="Praarthanai&#10;Sanjay Leela Bhansali&#10;Khwaab&#10;Niranj Binesh"></textarea></label>
+  <label>Category<select id="z_k"></select></label>
+  <div id="z_err" style="color:var(--accent);font-size:14px;margin-top:8px"></div>
+  <div class="act"><button class="btn" id="z_x">Cancel</button><button class="btn p" id="z_s">Library mein add karein</button></div>
+</dialog>
+<audio id="au"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const CATS=['Couple','Haldi','Sangeet','Ring','Pre-wedding','Phere'];
+let db=null,songs=[],cur=null,view='all',editId=null,url=null,kat='all';
+const catOf=s=>CATS.includes(s.cat)?s.cat:'Other',ci=s=>{const i=CATS.indexOf(s.cat);return i<0?99:i};
+const hd=(L,i)=>{if(kat!=='all')return'';const g=catOf(L[i]);if(i&&catOf(L[i-1])===g)return'';return`<div class="gh">${g}<small>${L.filter(x=>catOf(x)===g).length} songs</small></div>`};
+const au=$('au');
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('surghar',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});
+ r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+const tx=(m,f)=>new Promise(res=>{if(!db)return res([]);try{const s=db.transaction('songs',m).objectStore('songs');const r=f(s);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const save=s=>tx('readwrite',st=>st.put(s));
+const del=id=>tx('readwrite',st=>st.delete(id));
+
+function dur(blob){return new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(blob);a.preload='metadata';
+ a.onloadedmetadata=()=>{URL.revokeObjectURL(u);res(a.duration||0)};a.onerror=()=>{URL.revokeObjectURL(u);res(0)};a.src=u})}
+
+async function addFiles(files){
+ for(const f of files){
+  if(!f.type.startsWith('audio/')&&!/\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(f.name))continue;
+  const s={id:Date.now()+Math.random(),title:f.name.replace(/\.[^.]+$/,''),artist:'',cat:CATS.includes(kat)?kat:'',culture:'',event:'',fav:false,dur:await dur(f),blob:f,added:Date.now()};
+  songs.push(s);await save(s);
+ }
+ render();
+}
+
+function list(){
+ const q=$('q').value.toLowerCase(),c=$('fcul').value,e=$('fev').value;
+ return songs.filter(s=>(view==='all'||s.fav)&&(kat==='all'||(kat==='other'?!CATS.includes(s.cat):s.cat===kat))&&(!c||s.culture===c)&&(!e||s.event===e)&&(s.title+' '+s.artist).toLowerCase().includes(q)).sort((a,b)=>ci(a)-ci(b)||b.added-a.added);
+}
+function fillOpts(){
+ const u=k=>[...new Set(songs.map(s=>s[k]).filter(Boolean))].sort();
+ for(const [id,k,l,dl] of [['fcul','culture','Saare culture','dl_c'],['fev','event','Saare events','dl_e']]){
+  const sel=$(id),v=sel.value,o=u(k);
+  sel.innerHTML='<option value="">'+l+'</option>'+o.map(x=>'<option>'+esc(x)+'</option>').join('');
+  sel.value=o.includes(v)?v:'';
+  $(dl).innerHTML=o.map(x=>'<option value="'+esc(x)+'">').join('');
+ }
+}
+function renderChips(){
+ const base=songs.filter(s=>view==='all'||s.fav);
+ const items=[['all','Sab',base.length],...CATS.map(c=>[c,c,base.filter(s=>s.cat===c).length]),['other','Other',base.filter(s=>!CATS.includes(s.cat)).length]];
+ $('chips').innerHTML=items.map(([k,l,n])=>`<button class="chip${kat===k?' on':''}" data-k="${k}">${l}<small>${n}</small></button>`).join('');
+}
+$('chips').onclick=e=>{const b=e.target.closest('[data-k]');if(b){kat=b.dataset.k;render()}};
+function render(){
+ fillOpts();
+ const L=list();
+ $('cnt').textContent=songs.length+' songs library mein'+(L.length!==songs.length?' · '+L.length+' dikh rahe hain':'');
+ renderChips();
+ $('fc').textContent=songs.filter(s=>s.fav).length||'';
+ $('vt').textContent=view==='all'?'Meri Library':'Favourites';
+ $('list').innerHTML=L.length?L.map((s,i)=>`${hd(L,i)}<div class="row${s.id===cur?' now':''}" data-id="${s.id}">
+  ${s.link?`<a class="cov" href="${esc(s.link)}" target="_blank" rel="noopener" style="background:hsl(${hue(s.title)%2?190:24} 75% 34%)" aria-label="YouTube par kholein">▶</a>`:`<button class="cov" data-a="play" style="background:hsl(${hue(s.title)%2?190:24} 75% 34%)" aria-label="Play">${s.id===cur&&!au.paused?'❚❚':esc(s.title[0]||'♪').toUpperCase()}</button>`}
+  <div class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)||'Artist add karein'}</small></div>
+  <div class="m">${esc(s.culture)}</div><div class="m">${esc(s.event)}</div>
+  <button class="ib fav" data-a="fav" aria-label="Favourite">${s.fav?'♥':'♡'}</button>
+  <span class="m">${s.link?'YouTube':fmt(s.dur)}</span>
+  <span><button class="ib" data-a="edit" aria-label="Edit">✎</button><button class="ib" data-a="del" aria-label="Delete">🗑</button></span></div>`).join('')
+ :`<div class="empty"><h2>${songs.length?'Kuch nahi mila':'Library khaali hai'}</h2>${songs.length?'Search ya filter badal kar dekhein.':'Upar "Songs add karein" dabayein ya audio files yahan drag karein.'}</div>`;
+}
+function play(id){
+ const s=songs.find(x=>x.id===id);if(!s||s.link)return;
+ if(id===cur){au.paused?au.play():au.pause();return}
+ if(url)URL.revokeObjectURL(url);
+ url=URL.createObjectURL(s.blob);cur=id;au.src=url;au.play();
+ $('np').textContent=s.title+(s.artist?' – '+s.artist:'');
+ render();
+}
+function step(d){const L=list().filter(s=>!s.link);if(!L.length)return;let i=L.findIndex(s=>s.id===cur);i=(i+d+L.length)%L.length;play(L[i].id)}
+
+$('list').onclick=async e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const id=+b.closest('.row').dataset.id,s=songs.find(x=>x.id===id),a=b.dataset.a;
+ if(a==='play')play(id);
+ if(a==='fav'){s.fav=!s.fav;await save(s);render()}
+ if(a==='del'){if(b.dataset.sure){songs=songs.filter(x=>x.id!==id);await del(id);if(cur===id){au.pause();au.removeAttribute('src');cur=null;$('np').textContent='Koi song nahi chal raha'}render()}
+  else{b.dataset.sure=1;b.textContent='Pakka?';setTimeout(()=>{b.dataset.sure='';b.textContent='🗑'},2500)}}
+ if(a==='edit'){editId=id;$('e_t').value=s.title;$('e_k').value=CATS.includes(s.cat)?s.cat:'';$('e_a').value=s.artist;$('e_lw').style.display=s.link?'block':'none';$('e_l').value=s.link||'';$('e_c').value=s.culture;$('e_e').value=s.event;$('dlg').showModal()}
+};
+$('e_x').onclick=()=>$('dlg').close();
+$('e_s').onclick=async()=>{const s=songs.find(x=>x.id===editId);
+ s.title=$('e_t').value.trim()||s.title;s.cat=$('e_k').value;if(s.link){try{const u=new URL($('e_l').value.trim());if(/^https?:$/.test(u.protocol))s.link=u.href}catch(e){}}s.artist=$('e_a').value.trim();s.culture=$('e_c').value.trim();s.event=$('e_e').value.trim();
+ await save(s);$('dlg').close();if(s.id===cur)$('np').textContent=s.title+(s.artist?' – '+s.artist:'');render()};
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on',n===b));render()});
+['q','fcul','fev'].forEach(i=>$(i).oninput=render);
+$('addb').onclick=()=>$('file').click();
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});
+addEventListener('dragleave',()=>document.body.id='');
+addEventListener('drop',e=>{e.preventDefault();document.body.id='';addFiles(e.dataTransfer.files)});
+
+$('pp').onclick=()=>cur?(au.paused?au.play():au.pause()):(()=>{const f=list().find(s=>!s.link);f&&play(f.id)})();
+$('nx').onclick=()=>step(1);$('pv').onclick=()=>step(-1);
+au.onplay=au.onpause=()=>{$('pp').textContent=au.paused?'▶':'⏸';render()};
+au.onended=()=>step(1);
+au.onloadedmetadata=()=>$('seek').max=au.duration||0;
+au.ontimeupdate=()=>{$('seek').value=au.currentTime;$('time').textContent=fmt(au.currentTime)+' / '+fmt(au.duration)};
+$('seek').oninput=e=>au.currentTime=e.target.value;
+au.volume=.8;$('vol').oninput=e=>au.volume=e.target.value;
+
+$('addl').onclick=()=>{['l_u','l_t','l_a','l_c','l_e'].forEach(i=>$(i).value='');$('l_err').textContent='';$('l_k').value=CATS.includes(kat)?kat:'';$('ldlg').showModal()};
+$('addz').onclick=()=>{$('z_t').value='';$('z_err').textContent='';$('z_k').value=CATS.includes(kat)?kat:'';$('zdlg').showModal()};
+$('z_x').onclick=()=>$('zdlg').close();
+$('z_s').onclick=async()=>{
+ const L=$('z_t').value.split('\n').map(x=>x.trim()).filter(x=>x&&!/^\d{1,2} \w{3,9} \d{4}/.test(x)&&!/^(apple\s*)?music$/i.test(x));
+ const out=[];
+ if(L.some(x=>/ [-–—] /.test(x)))L.forEach(x=>{const p=x.split(/ [-–—] /);out.push([p[0].trim(),(p[1]||'').trim()])});
+ else for(let i=0;i<L.length;i+=2)out.push([L[i],L[i+1]||'']);
+ if(!out.length){$('z_err').textContent='Pehle songs ki list paste karein.';return}
+ for(const [t,a] of out){const s={id:Date.now()+Math.random(),title:t,artist:a,cat:$('z_k').value,culture:'',event:'',fav:false,dur:0,link:'https://www.youtube.com/results?search_query='+encodeURIComponent((t+' '+a).trim()),added:Date.now()};songs.push(s);await save(s)}
+ $('zdlg').close();render()};
+let webRes=[];const pv=new Audio();
+async function webSearch(){
+ const q=$('ws').value.trim();if(!q)return;
+ $('wr').textContent='Dhundh raha hoon...';
+ try{
+  const r=await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=8&country=IN&term='+encodeURIComponent(q));
+  const d=await r.json();webRes=d.results||[];
+  $('wr').innerHTML=webRes.length?webRes.map((x,i)=>`<div class="wrow">
+   <img src="${esc(x.artworkUrl60)}" alt="" width="44" height="44">
+   <div class="t"><b>${esc(x.trackName)}</b><br><small>${esc(x.artistName)}${x.collectionName?' · '+esc(x.collectionName):''}</small></div>
+   <button class="btn" data-w="prev" data-i="${i}">Preview</button>
+   <a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.trackName+' '+x.artistName)}">YouTube</a>
+   <button class="btn p" data-w="add" data-i="${i}">Library mein add</button></div>`).join(''):'Kuch nahi mila. Doosra naam try karein.';
+ }catch(e){$('wr').textContent='Search nahi ho paayi. Internet check karein, ya ye page apni website par kholein.'}
+}
+$('wb').onclick=webSearch;
+$('ws').onkeydown=e=>{if(e.key==='Enter')webSearch()};
+$('wr').onclick=async e=>{
+ const b=e.target.closest('[data-w]');if(!b)return;const x=webRes[+b.dataset.i];
+ if(b.dataset.w==='prev'){au.pause();pv.src=x.previewUrl;pv.play()}
+ else{const s={id:Date.now()+Math.random(),title:x.trackName,artist:x.artistName,cat:CATS.includes(kat)?kat:'',culture:'',event:'',fav:false,dur:0,link:'https://www.youtube.com/results?search_query='+encodeURIComponent(x.trackName+' '+x.artistName),added:Date.now()};
+  songs.push(s);await save(s);render();b.textContent='Add ho gaya';b.disabled=true}
+};
+$('l_x').onclick=()=>$('ldlg').close();
+$('l_s').onclick=async()=>{
+ let u;try{u=new URL($('l_u').value.trim());if(!/^https?:$/.test(u.protocol))throw 0}catch(e){$('l_err').textContent='Sahi link paste karein (https:// se shuru hone wala).';return}
+ const s={id:Date.now()+Math.random(),title:$('l_t').value.trim()||'YouTube song',artist:$('l_a').value.trim(),cat:$('l_k').value,culture:$('l_c').value.trim(),event:$('l_e').value.trim(),fav:false,dur:0,link:u.href,added:Date.now()};
+ songs.push(s);await save(s);$('ldlg').close();render()};
+
+['e_k','l_k','z_k'].forEach(i=>$(i).innerHTML='<option value="">Other</option>'+CATS.map(c=>`<option>${c}</option>`).join(''));
+(async()=>{db=await openDB();songs=(await tx('readonly',s=>s.getAll()))||[];render()})();
+</script>
+</body>
+</html>
